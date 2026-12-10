@@ -79,3 +79,7 @@ The repository retains the three newest IPK packages and the corresponding sourc
 ## G5 TV Launcher themes
 
 [Download themes and learn how to import or create them](apps/g5-tv-launcher/themes/README.md). The theme importer is included from version 0.2.70.
+
+## Repo activity
+
+![Alt](https://repobeats.axiom.co/api/embed/efd2f305c552127c030b5f670057db9d7f66c56b.svg "Repobeats analytics image")
