@@ -4,7 +4,12 @@ Diese Datei hält den Stand und wichtige Entscheidungen für spätere Weiterentw
 
 ## Aktueller Stand
 
-- **Lokaler Teststand 0.2.91:** Importierte Themes können eigene eingebettete Bildobjekte und einen begrenzten Bewegungsablauf mit Drehung, Verzögerung und Ausblenden verwenden. Test-IPK bleibt lokal. [Quellcode-Zwischenstand](zwischenstaende/g5-launcher-zwischenstand_0.2.91.zip).
+- **Veröffentlichung 0.3.0:** Direct Home startet HDMI schneller, weil der Monitor die Vordergrund-App nicht mehr wiederholt abfragt. Importierte Themes unterstützen eingebettete Bildobjekte mit Bewegung, Drehung, Zeitsteuerung und Ausblenden. Enthalten sind außerdem das China-Kirschblüten-Theme und eine erweiterte Vorlage.
+- App-ID: `org.schrotty74.g5launcher`. Das veröffentlichte IPK und das Quellcode-ZIP stehen im [Release 0.3.0](https://github.com/Schrotty74/LG-G5-Apps/releases/tag/g5-tv-launcher-v0.3.0).
+
+### Frühere Stände
+
+- **Lokaler Teststand 0.2.91:** Früher Zwischenstand der Bildanimationen, die mit 0.3.0 veröffentlicht wurden. [Quellcode-Zwischenstand](zwischenstaende/g5-launcher-zwischenstand_0.2.91.zip).
 
 - **Veröffentlichung 0.2.90:** Boot-Pfad-Korrektur und fünf Sekunden Direct-Home-Boot-Wartezeit.
 
@@ -16,7 +21,6 @@ Diese Datei hält den Stand und wichtige Entscheidungen für spätere Weiterentw
 - **Direct Home:** Nach Browserstart wurde zuvor automatisch LG Home wiederhergestellt. Der Laufzeitmonitor setzt bei fehlendem Lebenszeichen nicht mehr automatisch zurück; manuelle Wiederherstellung bleibt verfügbar. Bei tatsächlich eingefrorener Oberfläche erfolgt ebenfalls keine automatische Rücksetzung. Der Grund der früheren fehlenden Rückmeldung ist nicht bestätigt.
 - **Updateprüfung:** Der alte Versionsvergleich (0.2.60 in 0.2.70) wurde unabhängig vom Direct-Home-Vorfall korrigiert.
 - **Themes:** Cyberpunk ist integriert; importierte Themes unterstützen voreingestellte Effekte mit Optionen sowie Szenen aus Formen und Einzelanimationen. Höchstens drei importierte Themes sind gleichzeitig gespeichert. [Vorlage und Anleitung](themes/README.de.md).
-- Version: **0.2.90**; App-ID: `org.schrotty74.g5launcher`. Die aktuell veröffentlichten IPK- und Quellcode-Dateien liegen im App-Verzeichnis.
 
 ## Offene Punkte
 
@@ -29,7 +33,7 @@ Diese Datei hält den Stand und wichtige Entscheidungen für spätere Weiterentw
 - Vor einem Glasshouse-Server-Update Direct Home auf LG Home umstellen. Bei einer gegenseitigen Blockade durch Glasshouses `restorePending` und die G5-Home-Übernahme die Voraussetzungen und den dokumentierten Wiederherstellungsweg beachten: [Glasshouse und LG Home](GLASSHOUSE_WIEDERHERSTELLUNG.md). Die Ursache des damaligen Updatefehlers ist nicht abschließend geklärt.
 
 - Das eigenständige Wintertheme liegt im Theme-Ordner. Die Theme-Übersichten enthalten den Download.
-- Regulärer Launcher-Stand unter `app/`: 0.2.90. Die ZIP-Dateien im Zwischenstandsordner bleiben separate lokale Teststände.
+- Regulärer Launcher-Stand unter `app/`: 0.3.0. Dieser Quellstand ist die Basis für die weitere Arbeit. Die ZIP-Dateien im Zwischenstandsordner sind separate Teststände und ersetzen den veröffentlichten Quellstand nicht.
 - Die bisherige Home-Methode bleibt als Rückfalllösung erhalten.
 - Nach wichtigen Arbeitsschritten diesen Abschnitt knapp aktualisieren: Was geändert wurde, welche lokale Testversion vorliegt, und ob der Quellcode bereits auf GitHub liegt. Veraltete Zwischenstände ersetzen; keine persönlichen Daten eintragen.
 - Ein Markdown-Zwischenstand beschreibt die Arbeit, ersetzt aber keine Sicherung des Quellcodes. Nach jeder lokalen Testversion ein separates versioniertes Quellcode-ZIP erstellen und im [Zwischenstandsordner](zwischenstaende/) sichern. Die zugehörige IPK bleibt lokal, bis ihr Upload ausdrücklich beauftragt wird.
