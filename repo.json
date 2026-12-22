@@ -24,13 +24,13 @@
       "manifest": {
         "id": "org.schrotty74.g5systemmonitor",
         "title": "G5 System Monitor",
-        "version": "0.9.3",
+        "version": "0.9.4",
         "type": "web",
-        "ipkUrl": "https://github.com/Schrotty74/LG-G5-Apps/releases/download/g5-tv-launcher-v0.3.0/g5-system-monitor_0.9.3_all.ipk",
+        "ipkUrl": "https://github.com/Schrotty74/LG-G5-Apps/releases/download/g5-system-monitor-v0.9.4/g5-system-monitor_0.9.4_all.ipk",
         "ipkHash": {
-          "sha256": "bef9fd2119c7b928ba9599cbe98126ba8248eb606bbfad8c36e916cd4574ee18"
+          "sha256": "bd6e1cb1b78e5d60f0bf44217b483a794c20ffd263eb9a270b102778321f527c"
         },
-        "ipkSize": 11896,
+        "ipkSize": 13790,
         "sourceUrl": "https://github.com/Schrotty74/LG-G5-Apps"
       }
     }
