@@ -4,7 +4,7 @@ Diese Datei hält den technischen Stand und die Entscheidungen fest, damit spät
 
 ## Aktueller Stand
 
-- Version: **0.9.3**
+- Version: **0.9.4**
 - Paket-ID: `org.schrotty74.g5systemmonitor`
 - Zielgerät: gerooteter LG G5 mit webOS 25 und Homebrew Channel
 - GitHub: [`Schrotty74/LG-G5-Apps`](https://github.com/Schrotty74/LG-G5-Apps), App-Verzeichnis `apps/system-monitor/`
@@ -16,7 +16,7 @@ Diese Datei hält den technischen Stand und die Entscheidungen fest, damit spät
 
 ## Übergabe und Quellcode-Zwischenstände
 
-- Letzter auf GitHub dokumentierter Paketstand: 0.9.3.
+- Letzter auf GitHub dokumentierter Paketstand: 0.9.4.
 - Nach jeder lokalen Testversion ein separat benanntes Quellcode-ZIP erstellen und im [Zwischenstandsordner](zwischenstaende/) auf GitHub sichern. Vor dem Upload Inhalt und Metadaten auf private Daten, Zugangsdaten und persönliche Pfade prüfen.
 - Im Zwischenstandsordner nur die drei neuesten Quellcode-ZIPs behalten. Ältere Zwischenstände erst nach erfolgreicher Sicherung des neuen Stands entfernen. Reguläre IPKs und Quellcode-ZIPs zählen getrennt.
 - Test-IPKs bleiben lokal, bis ihr Upload ausdrücklich beauftragt wird. Lokale Testversionen zählen in der letzten Versionsstelle fortlaufend; beim ausdrücklich beauftragten GitHub-Upload wird die Versionsnummer für diesen Stand festgelegt.
@@ -29,8 +29,8 @@ Diese Datei hält den technischen Stand und die Entscheidungen fest, damit spät
 - `app/script.js`: Abfragen, Parsing, Aktualisierung, Diagrammverläufe und Bedienlogik.
 - `app/appinfo.json`: webOS-Metadaten und App-Version.
 - `app/icon.png`: App-Symbol.
-- `g5-system-monitor_0.9.3_all.ipk`: installierbares Paket.
-- `g5-system-monitor-source-v0.9.3.zip`: Quellcode-Archiv.
+- `g5-system-monitor_0.9.4_all.ipk`: installierbares Paket.
+- `g5-system-monitor-source-v0.9.4.zip`: Quellcode-Archiv.
 
 Für Messwerte wird ein fest kodierter, ausschließlich lesender Shell-Befehl über `org.webosbrew.hbchannel.service/exec` ausgeführt. Die App verwendet `webOS.service.request` und fällt auf `PalmServiceBridge` zurück. Systemwerte stammen unter anderem aus `/proc/stat`, `/proc/meminfo`, `/proc/uptime`, `uname`, `id`, `top`, `df`, `/sys/class/net`, `ip` und ersatzweise `ifconfig`. Modell, Firmware, SDK- und Boardangaben werden über `com.webos.service.tv.systemproperty/getSystemInfo` abgefragt.
 

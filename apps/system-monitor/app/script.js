@@ -1,6 +1,18 @@
 /* G5 System Monitor — read-only requests through webOS Homebrew service. */
 (function () {
   'use strict';
+  var LOCALE = String((window.webOSSystem && webOSSystem.locale) || (window.PalmSystem && PalmSystem.locale) || navigator.language || 'en');
+  var DE = LOCALE.toLowerCase().indexOf('de') === 0;
+  function T(de, en) { return DE ? de : en; }
+  var STATIC_EN = {"WEBOS HOMEBREW · SYSTEMDIAGNOSE": "WEBOS HOMEBREW · SYSTEM DIAGNOSTICS", "VERBINDE …": "CONNECTING …", "CPU-Auslastung": "CPU Usage", "RAM-Belegung": "RAM Usage", "Systemlaufzeit": "System Uptime", "Seit letztem Systemstart": "Since last system start", "Modell": "Model", "Wird abgefragt …": "Querying …", "Root-Zugriff": "Root Access", "Arbeitsspeicher": "Memory", "Aktualisierung": "Updated", "CPU-Verlauf (letzte 30 Messungen)": "CPU History (last 30 readings)", "CPU-Verlauf": "CPU history", "Messintervall: 3 Sekunden · Werte nur bei aktivem Dashboard": "Sample interval: 3 seconds · Values only while dashboard is active", "Speicherplatz": "Storage", "Belegte und freie Kapazität der erkannten Dateisysteme": "Used and free capacity of detected filesystems", "Netzwerk": "Network", "Aktive Schnittstelle": "Active Interface", "IPv4-Adresse": "IPv4 Address", "Standard-Gateway": "Default Gateway", "RAM-Verlauf (letzte 30 Messungen)": "RAM History (last 30 readings)", "RAM-Verlauf": "RAM history", "Messintervall entspricht der gewählten Aktualisierung": "Sample interval matches the selected refresh rate", "Aktive Prozesse": "Active processes", "Aktive Prozesse (Momentaufnahme)": "Active Processes (snapshot)", "Prozess": "Process", "Warte auf Messwerte …": "Waiting for readings …", "CPU-Werte aus top sind Momentaufnahmen, keine Langzeitmittelwerte.": "CPU values from top are snapshots, not long-term averages.", "Der Monitor liest Systeminformationen aus. Es werden keine TV-Einstellungen geändert.": "The monitor reads system information. No TV settings are changed.", "Jetzt aktualisieren": "Refresh Now", "Aktualisierungsintervall wechseln, aktuell 3 Sekunden": "Change refresh interval, currently 3 seconds", "Intervall: 3 s": "Interval: 3 s", "Beenden": "Exit"};
+  function translatePage() {
+    document.documentElement.lang = DE ? 'de' : 'en';
+    if (DE) return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node;
+    while ((node = walker.nextNode())) { var key = node.nodeValue.trim(); if (STATIC_EN.hasOwnProperty(key)) node.nodeValue = node.nodeValue.replace(key, STATIC_EN[key]); }
+    Array.prototype.forEach.call(document.querySelectorAll('[aria-label]'), function (el) { var key = el.getAttribute('aria-label'); if (STATIC_EN.hasOwnProperty(key)) el.setAttribute('aria-label', STATIC_EN[key]); });
+  }
+  translatePage();
   var SERVICE = 'luna://org.webosbrew.hbchannel.service';
   // This command has no user input and never writes files or changes system settings.
   var COMMAND = 'printf "STAT\\n"; head -n 1 /proc/stat; printf "MEM\\n"; cat /proc/meminfo; printf "UPTIME\\n"; cat /proc/uptime; printf "KERNEL\\n"; uname -r; printf "UID\\n"; id -u; printf "PROC\\n"; top -b -n 1 | head -n 20; printf "DISK\\n"; df -kP 2>/dev/null; printf "NET\\n"; for p in /sys/class/net/*; do [ -e "$p" ] || continue; n=${p##*/}; [ "$n" = "lo" ] && continue; printf "%s " "$n"; cat "$p/operstate" 2>/dev/null; done; printf "ADDR\\n"; (ip -o -4 addr show scope global 2>/dev/null || ifconfig 2>/dev/null); printf "ROUTE\\n"; ip route show default 2>/dev/null';
@@ -16,9 +28,9 @@
       if (/^(STAT|MEM|UPTIME|KERNEL|UID|PROC|DISK|NET|ADDR|ROUTE)$/.test(line)) { key = line; sections[key] = []; }
       else if (key) sections[key].push(line);
     });
-    if (!sections.STAT || !sections.MEM || !sections.UPTIME) throw Error('Unvollständige Messdaten');
+    if (!sections.STAT || !sections.MEM || !sections.UPTIME) throw Error(T('Unvollständige Messdaten', 'Incomplete measurement data'));
     var nums = sections.STAT[0].trim().split(/\s+/).slice(1).map(Number);
-    if (nums.length < 5 || nums.some(function (n) { return !isFinite(n); })) throw Error('CPU-Daten nicht lesbar');
+    if (nums.length < 5 || nums.some(function (n) { return !isFinite(n); })) throw Error(T('CPU-Daten nicht lesbar', 'CPU data not readable'));
     var total = nums.reduce(function (a, b) { return a + b; }, 0);
     var idle = nums[3] + (nums[4] || 0); var cpu = null;
     if (prior && total > prior.total) cpu = (1 - (idle - prior.idle) / (total - prior.total)) * 100;
@@ -105,7 +117,7 @@
     return result.slice(0, 10);
   }
   function draw(data) {
-    set('cpu', data.cpu === null ? 'Messung …' : data.cpu.toFixed(1) + ' %');
+    set('cpu', data.cpu === null ? T('Messung …', 'Measuring …') : data.cpu.toFixed(1) + ' %');
     if (data.cpu !== null) { pct('cpu-bar', data.cpu); points.push(Math.max(0, Math.min(100, data.cpu))); if (points.length > 30) points.shift(); }
     $('line').setAttribute('points', points.map(function (value,i) {return (i * 620 / 29).toFixed(1) + ',' + (170 - value * 1.7).toFixed(1);}).join(' '));
     set('ram', data.mem === null ? '–' : data.mem.toFixed(1) + ' %'); pct('ram-bar', data.mem || 0);
@@ -114,24 +126,24 @@
     if (data.swapTotal) set('swap', Math.round((data.swapTotal - data.swapFree) / 1024) + ' / ' + Math.round(data.swapTotal / 1024) + ' MiB');
     var body = $('process-rows'); body.textContent = '';
     (data.processes || []).forEach(function(row){var tr=document.createElement('tr');row.forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});
-    if (!body.childNodes.length) {var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='Prozessliste nicht verfügbar';tr.appendChild(td);body.appendChild(tr);}
+    if (!body.childNodes.length) {var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent=T('Prozessliste nicht verfügbar', 'Process list not available');tr.appendChild(td);body.appendChild(tr);}
     if (data.ramTotal) set('memory', Math.round((data.ramTotal - data.ramAvailable) / 1024) + ' / ' + Math.round(data.ramTotal / 1024) + ' MiB');
     drawDisks(data.disks || []); drawNetwork(data.network || {interfaces:[],gateway:''});
     var s = Math.floor(data.uptime); set('uptime', Math.floor(s / 86400) + 'd ' + Math.floor(s % 86400 / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm');
-    set('kernel', data.kernel || '–'); set('root', data.uid === '0' ? 'Aktiv (UID 0)' : 'Nicht bestätigt (UID ' + data.uid + ')');
-    set('updated', new Date().toLocaleTimeString('de-AT'));
+    set('kernel', data.kernel || '–'); set('root', data.uid === '0' ? T('Aktiv (UID 0)', 'Active (UID 0)') : T('Nicht bestätigt (UID ', 'Not confirmed (UID ') + data.uid + ')');
+    set('updated', new Date().toLocaleTimeString(T('de-AT', 'en-US')));
     state(data.uid === '0' ? 'ROOT OK' : 'LIVE · UID ' + data.uid, data.uid === '0' ? '' : 'warning');
-    set('notice', 'Live-Messwerte vom Fernseher · nur lesend · Aktualisierung alle ' + intervalSeconds + ' Sekunden');
+    set('notice', T('Live-Messwerte vom Fernseher · nur lesend · Aktualisierung alle ', 'Live readings from the TV · read-only · refreshing every ') + intervalSeconds + T(' Sekunden', ' seconds'));
   }
   function formatGiB(kib) { return (kib / 1048576).toFixed(kib / 1048576 >= 10 ? 0 : 1) + ' GiB'; }
   function drawDisks(disks) {
     var host=$('disk-rows'); host.textContent='';
-    if (!disks.length) {var row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('strong');row.className='detail';label.textContent='Status';value.textContent='Nicht verfügbar';row.appendChild(label);row.appendChild(value);host.appendChild(row);return;}
+    if (!disks.length) {var row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('strong');row.className='detail';label.textContent='Status';value.textContent=T('Nicht verfügbar', 'Not available');row.appendChild(label);row.appendChild(value);host.appendChild(row);return;}
     disks.forEach(function(disk){
       var entry=document.createElement('div'),row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('strong');
       var bar=document.createElement('div'),fill=document.createElement('div');
       entry.className='storage-entry';row.className='storage-row';label.className='storage-mount';value.className='storage-value';label.textContent=disk.mount;label.title=disk.mount;
-      value.textContent=formatGiB(disk.available)+' frei / '+formatGiB(disk.total)+' · '+disk.percent+' % belegt';
+      value.textContent=formatGiB(disk.available)+T(' frei / ', ' free / ')+formatGiB(disk.total)+' · '+disk.percent+T(' % belegt', ' % used');
       row.appendChild(label);row.appendChild(value);
       bar.className='storage-bar';bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(disk.percent));
       fill.className='storage-fill';fill.style.width=Math.max(0,Math.min(100,disk.percent))+'%';bar.appendChild(fill);
@@ -140,72 +152,90 @@
   }
   function drawNetwork(network) {
     var active=network.interfaces || [];
-    set('network-interface',active.length ? active.map(function(item){return item.name;}).join(', ') : 'Keine aktive Schnittstelle');
+    set('network-interface',active.length ? active.map(function(item){return item.name;}).join(', ') : T('Keine aktive Schnittstelle', 'No active interface'));
     var ips=active.filter(function(item){return item.ip;}).map(function(item){return item.name+': '+item.ip;});
-    set('network-ip',ips.length ? ips.join(' · ') : 'Nicht verfügbar');
-    set('network-gateway',network.gateway || 'Nicht verfügbar');
+    set('network-ip',ips.length ? ips.join(' · ') : T('Nicht verfügbar', 'Not available'));
+    set('network-gateway',network.gateway || T('Nicht verfügbar', 'Not available'));
   }
   function showSystemInfo(result) {
     if (!result || result.returnValue === false) {
-      set('model','Nicht verfügbar'); set('webos-version','Nicht verfügbar'); set('firmware','Nicht verfügbar'); set('board','Nicht verfügbar'); return;
+      set('model',T('Nicht verfügbar', 'Not available')); set('webos-version',T('Nicht verfügbar', 'Not available')); set('firmware',T('Nicht verfügbar', 'Not available')); set('board',T('Nicht verfügbar', 'Not available')); return;
     }
-    set('model',result.modelName || 'Nicht verfügbar');
+    set('model',result.modelName || T('Nicht verfügbar', 'Not available'));
     var sdk=result.sdkVersion || '';
-    set('webos-version',sdk || 'Nicht verfügbar');
-    set('firmware',result.firmwareVersion || 'Nicht verfügbar');
-    set('board',result.boardType || 'Nicht verfügbar');
+    set('webos-version',sdk || T('Nicht verfügbar', 'Not available'));
+    set('firmware',result.firmwareVersion || T('Nicht verfügbar', 'Not available'));
+    set('board',result.boardType || T('Nicht verfügbar', 'Not available'));
+  }
+  var SYSINFO_KEYS = ['modelName','firmwareVersion','sdkVersion','boardType'];
+  // Ersatzweg für webOS 26, falls die direkte Systemabfrage abgelehnt wird.
+  // Fester, nur lesender Befehl über den Homebrew-Dienst, ohne Benutzereingaben.
+  function readSystemInfoViaRoot() {
+    var cmd = "luna-send -n 1 -f luna://com.webos.service.tv.systemproperty/getSystemInfo '{\"keys\":[\"modelName\",\"firmwareVersion\",\"sdkVersion\",\"boardType\"]}'";
+    try {
+      var bridge = new PalmServiceBridge();
+      bridge.onservicecallback = function (response) {
+        try {
+          var outer = JSON.parse(response), text = String(outer.stdoutString || '');
+          var start = text.indexOf('{'), end = text.lastIndexOf('}');
+          showSystemInfo(JSON.parse(text.slice(start, end + 1)));
+        } catch (e) { showSystemInfo(null); }
+      };
+      bridge.call(SERVICE + '/exec', JSON.stringify({command: cmd}));
+    } catch (e) { showSystemInfo(null); }
   }
   function readSystemInfo() {
     var uri = 'luna://com.webos.service.tv.systemproperty';
-    var parameters = {keys:['modelName','firmwareVersion','sdkVersion','boardType'], subscribe:false};
+    var parameters = {keys:SYSINFO_KEYS, subscribe:false};
+    var fallback = function () { if (typeof window.PalmServiceBridge === 'function') readSystemInfoViaRoot(); else showSystemInfo(null); };
     try {
       if (window.webOS && webOS.service && typeof webOS.service.request === 'function') {
         webOS.service.request(uri, {
           method:'getSystemInfo', parameters:parameters,
-          onSuccess:showSystemInfo,
-          onFailure:function () { showSystemInfo(null); }
+          onSuccess:function (r) { if (!r || r.returnValue === false) fallback(); else showSystemInfo(r); },
+          onFailure:fallback
         });
       } else if (typeof window.PalmServiceBridge === 'function') {
         var bridge = new PalmServiceBridge();
         bridge.onservicecallback = function (response) {
-          try { showSystemInfo(JSON.parse(response)); }
-          catch (e) { showSystemInfo(null); }
+          try { var r = JSON.parse(response); if (!r || r.returnValue === false) fallback(); else showSystemInfo(r); }
+          catch (e) { fallback(); }
         };
         bridge.call(uri + '/getSystemInfo', JSON.stringify(parameters));
       } else {
         showSystemInfo(null);
       }
-    } catch (e) { showSystemInfo(null); }
+    } catch (e) { fallback(); }
   }
   function changeInterval() {
     var index=intervalChoices.indexOf(intervalSeconds);
     intervalSeconds=intervalChoices[(index+1)%intervalChoices.length];
-    set('interval','Intervall: '+intervalSeconds+' s');
-    $('interval').setAttribute('aria-label','Aktualisierungsintervall wechseln, aktuell '+intervalSeconds+' Sekunden');
+    set('interval',T('Intervall: ', 'Interval: ')+intervalSeconds+' s');
+    $('interval').setAttribute('aria-label',T('Aktualisierungsintervall wechseln, aktuell ', 'Change refresh interval, currently ')+intervalSeconds+T(' Sekunden', ' seconds'));
     if (refreshTimer !== null) clearInterval(refreshTimer);
     refreshTimer=setInterval(poll,intervalSeconds*1000);
-    set('notice','Live-Messwerte vom Fernseher · nur lesend · Aktualisierung alle '+intervalSeconds+' Sekunden');
+    set('notice',T('Live-Messwerte vom Fernseher · nur lesend · Aktualisierung alle ', 'Live readings from the TV · read-only · refreshing every ')+intervalSeconds+T(' Sekunden', ' seconds'));
   }
   function poll() {
     if (busy) return;
     if (!(window.webOS && webOS.service && typeof webOS.service.request === 'function') && typeof window.PalmServiceBridge !== 'function') {
-      state('KEINE VERBINDUNG', 'bad');
-      set('notice', 'Homebrew-Luna-Dienst nicht verfügbar. Die App benötigt einen gerooteten webOS-TV mit Homebrew Channel.');
+      state(T('KEINE VERBINDUNG', 'NO CONNECTION'), 'bad');
+      set('notice', T('Homebrew-Luna-Dienst nicht verfügbar. Die App benötigt einen gerooteten webOS-TV mit Homebrew Channel.', 'Homebrew Luna service not available. The app requires a rooted webOS TV with Homebrew Channel.'));
       return;
     }
     busy = true;
     var currentRequest = ++requestId;
-    var timeout = setTimeout(function () { if (currentRequest !== requestId) return; busy=false; state('ZEITÜBERSCHREITUNG','bad'); set('notice','Der Homebrew-Luna-Dienst hat nicht rechtzeitig geantwortet.'); }, 2300);
+    var timeout = setTimeout(function () { if (currentRequest !== requestId) return; busy=false; state(T('ZEITÜBERSCHREITUNG', 'TIMEOUT'),'bad'); set('notice',T('Der Homebrew-Luna-Dienst hat nicht rechtzeitig geantwortet.', 'The Homebrew Luna service did not respond in time.')); }, 10000);
     function finishRequest() { if (currentRequest !== requestId) return false; clearTimeout(timeout); busy=false; return true; }
     try {
       var requestOptions = {
         method: 'exec', parameters: {command: COMMAND},
         onSuccess: function (result) {
           if (!finishRequest()) return;
-          if (!result || result.returnValue === false || result.error || typeof result.stdoutString !== 'string') {state('ABFRAGEFEHLER','bad');set('notice', String((result && (result.error || result.errorText)) || 'Keine lesbaren Daten zurückgegeben'));return;}
-          try {draw(parse(result.stdoutString));} catch (e) {state('DATENFEHLER','bad');set('notice',e.message);}
+          if (!result || result.returnValue === false || result.error || typeof result.stdoutString !== 'string') {state(T('ABFRAGEFEHLER', 'QUERY ERROR'),'bad');set('notice', String((result && (result.error || result.errorText)) || T('Keine lesbaren Daten zurückgegeben', 'No readable data returned')));return;}
+          try {draw(parse(result.stdoutString));} catch (e) {state(T('DATENFEHLER', 'DATA ERROR'),'bad');set('notice',e.message);}
         },
-        onFailure: function (err) {if (!finishRequest()) return;state('ABFRAGEFEHLER','bad');set('notice', (err && (err.errorText || err.message)) || 'Zugriff auf den Homebrew-Dienst fehlgeschlagen');}
+        onFailure: function (err) {if (!finishRequest()) return;state(T('ABFRAGEFEHLER', 'QUERY ERROR'),'bad');set('notice', (err && (err.errorText || err.message)) || T('Zugriff auf den Homebrew-Dienst fehlgeschlagen', 'Failed to access the Homebrew service'));}
       };
       if (window.webOS && webOS.service && typeof webOS.service.request === 'function') {
         webOS.service.request(SERVICE, requestOptions);
@@ -214,16 +244,17 @@
         var bridge = new PalmServiceBridge();
         bridge.onservicecallback = function (response) {
           var result;
-          try { result = JSON.parse(response); } catch (e) { result = {error:'Ungültige Luna-Antwort'}; }
-          if (result.returnValue === false || result.error) requestOptions.onFailure({errorText:result.error || result.errorText || 'Luna-Zugriff verweigert'});
+          try { result = JSON.parse(response); } catch (e) { result = {error:T('Ungültige Luna-Antwort', 'Invalid Luna response')}; }
+          if (result.returnValue === false || result.error) requestOptions.onFailure({errorText:result.error || result.errorText || T('Luna-Zugriff verweigert', 'Luna access denied')});
           else requestOptions.onSuccess(result);
         };
         bridge.call(SERVICE + '/exec', JSON.stringify({command:COMMAND}));
       }
-    } catch(e) {finishRequest();state('ABFRAGEFEHLER','bad');set('notice',e.message);}
+    } catch(e) {finishRequest();state(T('ABFRAGEFEHLER', 'QUERY ERROR'),'bad');set('notice',e.message);}
   }
   function exitApp() {
     if (window.webOS && typeof webOS.platformBack === 'function') webOS.platformBack();
+    else if (window.PalmSystem && typeof PalmSystem.platformBack === 'function') PalmSystem.platformBack();
     else window.close();
   }
   $('refresh').addEventListener('click', poll);

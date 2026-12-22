@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.4
+
+- Bilingual interface: German when the TV language is German, English otherwise. English wording based on a contribution by Valnjes (issue #1).
+- webOS 26 preparation (not yet tested on webOS 26), based on the same contribution:
+  - Wait time for the Homebrew service raised from 2.3 to 10 seconds.
+  - Fixed read-only fallback query for model, firmware, SDK and board.
+  - Additional exit path via `PalmSystem.platformBack()`.
+
 ## 0.9.3
 
 - Corrected IPK archive paths so the Homebrew catalog validation can read its package metadata.

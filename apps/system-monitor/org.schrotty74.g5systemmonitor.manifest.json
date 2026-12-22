@@ -1,15 +1,15 @@
 {
   "id": "org.schrotty74.g5systemmonitor",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "type": "web",
   "title": "G5 System Monitor",
   "appDescription": "Read-only system monitor for rooted LG G5 TVs.",
   "iconUri": "https://raw.githubusercontent.com/Schrotty74/LG-G5-Apps/main/apps/system-monitor/app/icon.png",
   "sourceUrl": "https://github.com/Schrotty74/LG-G5-Apps",
   "rootRequired": true,
-  "ipkUrl": "https://raw.githubusercontent.com/Schrotty74/LG-G5-Apps/main/apps/system-monitor/g5-system-monitor_0.9.3_all.ipk",
+  "ipkUrl": "https://raw.githubusercontent.com/Schrotty74/LG-G5-Apps/main/apps/system-monitor/g5-system-monitor_0.9.4_all.ipk",
   "ipkHash": {
-    "sha256": "bef9fd2119c7b928ba9599cbe98126ba8248eb606bbfad8c36e916cd4574ee18"
+    "sha256": "bd6e1cb1b78e5d60f0bf44217b483a794c20ffd263eb9a270b102778321f527c"
   },
-  "ipkSize": 11896
+  "ipkSize": 13790
 }
