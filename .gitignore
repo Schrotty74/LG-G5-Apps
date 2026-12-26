@@ -9,3 +9,6 @@
 *.pem
 *.p12
 *.p8
+
+# Interne Notizen, nicht veröffentlichen
+/AGENTS.md
